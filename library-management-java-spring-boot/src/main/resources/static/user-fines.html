@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Fines - User Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4facfe;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value.danger {
+            color: #e74c3c;
+        }
+
+        .stat-value.success {
+            color: #27ae60;
+        }
+
+        .stat-value.warning {
+            color: #f39c12;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4facfe;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tbody tr:hover {
+            background: rgba(79, 172, 254, 0.05);
+        }
+
+        .fine-amount {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .amount-unpaid {
+            color: #e74c3c;
+        }
+
+        .amount-paid {
+            color: #27ae60;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-paid {
+            background: #e8f5e8;
+            color: #27ae60;
+        }
+
+        .status-unpaid {
+            background: #ffebee;
+            color: #e74c3c;
+        }
+
+        .overdue-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .alert-success {
+            background: #e8f5e8;
+            border-left-color: #27ae60;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #ffebee;
+            border-left-color: #e74c3c;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+            color: #0d47a1;
+        }
+
+        .alert-warning {
+            background: #fff8e1;
+            border-left-color: #ff9800;
+            color: #e65100;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .info-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .info-list li i {
+            width: 20px;
+            color: #a8e6cf;
+        }
+
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #ff3742;
+        }
+
+        .fine-details {
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-receipt"></i>
+                My Library Fines
+            </div>
+            <div class="user-info">
+                <span id="userDisplay" class="hidden">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName"></span>
+                </span>
+                <button id="logoutBtn" class="logout-btn hidden" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Authentication Card -->
+        <div id="authCard" class="auth-card">
+            <h2><i class="fas fa-lock"></i> User Login</h2>
+            <p>Login to view your personal library fines and payment history</p>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" class="form-input" placeholder="Your Email Address" value="guharajceg2027@gmail.com">
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" class="form-input" placeholder="Password">
+                </div>
+                <button class="btn btn-primary" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i> Login to View My Fines
+                </button>
+            </div>
+
+            <div style="margin-top: 1.5rem; font-size: 0.9rem; color: #666;">
+                <p><strong>Test Users:</strong></p>
+                <p>• guharajceg2027@gmail.com (Regular User)</p>
+                <p>• guha91776@gmail.com (Admin User)</p>
+                <p>• rakshan@gmail.com (Regular User)</p>
+            </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard">
+            <!-- Welcome Card -->
+            <div class="welcome-card">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2>Welcome, <span id="welcomeName"></span>!</h2>
+                <p>Here's your personal library fine summary</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-value danger" id="totalDue">$0.00</div>
+                    <div class="stat-label">Total Amount Due</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value warning" id="unpaidCount">0</div>
+                    <div class="stat-label">Unpaid Fines</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value success" id="paidCount">0</div>
+                    <div class="stat-label">Paid Fines</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="stat-value" id="totalFines">0</div>
+                    <div class="stat-label">Total Fine Records</div>
+                </div>
+            </div>
+
+            <!-- Outstanding Fines -->
+            <div class="main-content">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Outstanding Fines
+                    </div>
+                    <button class="btn btn-success" onclick="loadMyFines()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fine ID</th>
+                                <th>Book Title</th>
+                                <th>Amount</th>
+                                <th>Days Overdue</th>
+                                <th>Status</th>
+                                <th>Fine Date</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unpaidFinesBody">
+                            <tr><td colspan="7" class="loading"><div class="spinner"></div>Please login to view your fines</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payment History -->
+            <div class="main-content">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-history"></i>
+                        Payment History
+                    </div>
+                    <button class="btn btn-success" onclick="loadAllFines()">
+                        <i class="fas fa-sync"></i> Load History
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fine ID</th>
+                                <th>Book Title</th>
+                                <th>Amount</th>
+                                <th>Days Overdue</th>
+                                <th>Status</th>
+                                <th>Fine Date</th>
+                                <th>Paid Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allFinesBody">
+                            <tr><td colspan="7" class="loading"><div class="spinner"></div>Click "Load History" to view all fines</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="info-card">
+                <div class="info-title">
+                    <i class="fas fa-info-circle"></i>
+                    Library Fine Policy
+                </div>
+                <ul class="info-list">
+                    <li>
+                        <i class="fas fa-calendar-alt"></i>
+                        <strong>Grace Period:</strong> 14 days from checkout date
+                    </li>
+                    <li>
+                        <i class="fas fa-dollar-sign"></i>
+                        <strong>Daily Rate:</strong> $1.00 per day after grace period expires
+                    </li>
+                    <li>
+                        <i class="fas fa-clock"></i>
+                        <strong>Calculation:</strong> Fines calculated automatically daily at midnight
+                    </li>
+                    <li>
+                        <i class="fas fa-credit-card"></i>
+                        <strong>Payment:</strong> Contact library staff to process payments
+                    </li>
+                    <li>
+                        <i class="fas fa-redo"></i>
+                        <strong>Renewals:</strong> Renew books online before due date to avoid fines
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+        let currentUser = null;
+
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alertContainer');
+            const icons = {
+                success: 'fas fa-check-circle',
+                danger: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            
+            container.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="${icons[type]}"></i>
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showAlert('Please enter both email and password', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    authToken = data.token;
+                    currentUser = { email };
+                    
+                    // Update UI
+                    document.getElementById('authCard').style.display = 'none';
+                    document.getElementById('dashboard').classList.add('active');
+                    document.getElementById('userDisplay').classList.remove('hidden');
+                    document.getElementById('logoutBtn').classList.remove('hidden');
+                    document.getElementById('userName').textContent = email;
+                    document.getElementById('welcomeName').textContent = email.split('@')[0];
+
+                    showAlert('✅ Login successful! Loading your fine information...', 'success');
+                    
+                    // Load user's fine data
+                    loadUserStats();
+                    loadMyFines();
+                } else {
+                    const errorData = await response.json();
+                    showAlert('❌ Login failed: ' + (errorData.message || 'Invalid credentials'), 'danger');
+                }
+            } catch (error) {
+                showAlert('🔥 Network error: ' + error.message, 'danger');
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            
+            // Reset UI
+            document.getElementById('authCard').style.display = 'block';
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('userDisplay').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('password').value = '';
+            
+            // Reset table bodies
+            document.getElementById('unpaidFinesBody').innerHTML = '<tr><td colspan="7" class="loading"><div class="spinner"></div>Please login to view your fines</td></tr>';
+            document.getElementById('allFinesBody').innerHTML = '<tr><td colspan="7" class="loading"><div class="spinner"></div>Click "Load History" to view all fines</td></tr>';
+            
+            showAlert('👋 Logged out successfully!', 'info');
+        }
+
+        async function loadUserStats() {
+            if (!authToken) return;
+
+            try {
+                // Load total due amount
+                const totalResponse = await fetch('/api/user/fines/total-due', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (totalResponse.ok) {
+                    const totalDue = await totalResponse.json();
+                    document.getElementById('totalDue').textContent = `$${totalDue.toFixed(2)}`;
+                }
+
+                // Load all fines for statistics
+                const allFinesResponse = await fetch('/api/user/fines/all-fines', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (allFinesResponse.ok) {
+                    const allFines = await allFinesResponse.json();
+                    const unpaidFines = allFines.filter(f => !f.isPaid);
+                    const paidFines = allFines.filter(f => f.isPaid);
+                    
+                    document.getElementById('unpaidCount').textContent = unpaidFines.length;
+                    document.getElementById('paidCount').textContent = paidFines.length;
+                    document.getElementById('totalFines').textContent = allFines.length;
+                }
+            } catch (error) {
+                console.error('Error loading user stats:', error);
+            }
+        }
+
+        async function loadMyFines() {
+            if (!authToken) {
+                showAlert('Please login first', 'warning');
+                return;
+            }
+
+            const tbody = document.getElementById('unpaidFinesBody');
+            tbody.innerHTML = '<tr><td colspan="7" class="loading"><div class="spinner"></div>Loading your outstanding fines...</td></tr>';
+
+            try {
+                const response = await fetch('/api/user/fines/my-fines', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const fines = await response.json();
+                    displayUnpaidFines(fines);
+                    
+                    if (fines.length === 0) {
+                        showAlert('🎉 Great news! You have no outstanding fines!', 'success');
+                    } else {
+                        showAlert(`📋 Found ${fines.length} outstanding fine(s)`, 'warning');
+                    }
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">❌ Failed to load fines</td></tr>';
+                    showAlert('Failed to load your fines', 'danger');
+                }
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">🔥 Network error</td></tr>';
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        }
+
+        async function loadAllFines() {
+            if (!authToken) {
+                showAlert('Please login first', 'warning');
+                return;
+            }
+
+            const tbody = document.getElementById('allFinesBody');
+            tbody.innerHTML = '<tr><td colspan="7" class="loading"><div class="spinner"></div>Loading your complete fine history...</td></tr>';
+
+            try {
+                const response = await fetch('/api/user/fines/all-fines', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const fines = await response.json();
+                    displayAllFines(fines);
+                    showAlert(`📋 Loaded ${fines.length} total fine record(s)`, 'info');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">❌ Failed to load fine history</td></tr>';
+                    showAlert('Failed to load fine history', 'danger');
+                }
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">🔥 Network error</td></tr>';
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        }
+
+        function displayUnpaidFines(fines) {
+            const tbody = document.getElementById('unpaidFinesBody');
+            
+            if (fines.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div class="empty-icon">🎉</div>
+                            <div><strong>No outstanding fines!</strong></div>
+                            <div>You're all caught up with your library returns.</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = fines.map(fine => {
+                const bookTitle = fine.checkoutEntity?.bookEntity?.title || 'Unknown Book';
+                const bookAuthor = fine.checkoutEntity?.bookEntity?.author || '';
+                
+                return `
+                    <tr>
+                        <td><strong>#${fine.id}</strong></td>
+                        <td>
+                            <div><strong>${bookTitle}</strong></div>
+                            ${bookAuthor ? `<div class="fine-details">by ${bookAuthor}</div>` : ''}
+                        </td>
+                        <td class="fine-amount amount-unpaid">$${fine.amount.toFixed(2)}</td>
+                        <td><span class="overdue-badge">${fine.daysOverdue} days</span></td>
+                        <td><span class="status-badge status-unpaid">💰 Unpaid</span></td>
+                        <td>${new Date(fine.createdAt).toLocaleDateString()}</td>
+                        <td>
+                            <div class="fine-details">
+                                Contact library staff<br>
+                                to process payment
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function displayAllFines(fines) {
+            const tbody = document.getElementById('allFinesBody');
+            
+            if (fines.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <div><strong>No fine history found</strong></div>
+                            <div>You haven't had any library fines yet.</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = fines.map(fine => {
+                const bookTitle = fine.checkoutEntity?.bookEntity?.title || 'Unknown Book';
+                const bookAuthor = fine.checkoutEntity?.bookEntity?.author || '';
+                const statusBadge = fine.isPaid 
+                    ? '<span class="status-badge status-paid">✅ Paid</span>'
+                    : '<span class="status-badge status-unpaid">💰 Unpaid</span>';
+                
+                return `
+                    <tr>
+                        <td><strong>#${fine.id}</strong></td>
+                        <td>
+                            <div><strong>${bookTitle}</strong></div>
+                            ${bookAuthor ? `<div class="fine-details">by ${bookAuthor}</div>` : ''}
+                        </td>
+                        <td class="fine-amount ${fine.isPaid ? 'amount-paid' : 'amount-unpaid'}">$${fine.amount.toFixed(2)}</td>
+                        <td><span class="overdue-badge">${fine.daysOverdue} days</span></td>
+                        <td>${statusBadge}</td>
+                        <td>${new Date(fine.createdAt).toLocaleDateString()}</td>
+                        <td>${fine.paidAt ? new Date(fine.paidAt).toLocaleDateString() : '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('User Fines page loaded');
+        });
+    </script>
+</body>
+</html>

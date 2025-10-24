@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Admin Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            display: block;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .card-description {
+            font-size: 1rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .status-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 40px 0;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .status-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        .status-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .status-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Library Management System</h1>
+        <p class="subtitle">Admin Dashboard - Comprehensive Management Suite</p>
+        
+        <div class="status-section">
+            <h3>🔧 System Status</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-value" id="serverStatus">🔄</div>
+                    <div class="status-label">Server Status</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="dbStatus">🔄</div>
+                    <div class="status-label">Database</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="userCount">-</div>
+                    <div class="status-label">Total Users</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="fineCount">-</div>
+                    <div class="status-label">Active Fines</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cards-grid">
+            <a href="/admin-users.html" class="card">
+                <div class="card-icon">👥</div>
+                <div class="card-title">User Management</div>
+                <div class="card-description">
+                    View, manage, and delete users. Access user profiles, check their checkout history, and manage account settings.
+                </div>
+            </a>
+            
+            <a href="/fines-dashboard.html" class="card">
+                <div class="card-icon">💰</div>
+                <div class="card-title">Fines Dashboard</div>
+                <div class="card-description">
+                    Modern fine management system. Role-based access for both users and admins. Track payments, view history, and manage overdue charges.
+                </div>
+            </a>
+            
+            <a href="/admin-fines.html" class="card">
+                <div class="card-icon">🔧</div>
+                <div class="card-title">Fine Management (Legacy)</div>
+                <div class="card-description">
+                    Original fine tracking system. View unpaid fines, process payments, calculate overdue charges, and manage payment history.
+                </div>
+            </a>
+            
+            <div class="card" onclick="showComingSoon('Book Management')">
+                <div class="card-icon">📖</div>
+                <div class="card-title">Book Management</div>
+                <div class="card-description">
+                    Add, edit, and remove books from the library catalog. Manage book availability, categories, and checkout policies.
+                </div>
+            </div>
+            
+            <div class="card" onclick="showComingSoon('Analytics Dashboard')">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Analytics & Reports</div>
+                <div class="card-description">
+                    View detailed reports on library usage, popular books, user activity, financial summaries, and system metrics.
+                </div>
+            </div>
+            
+            <div class="card" onclick="showComingSoon('System Settings')">
+                <div class="card-icon">⚙️</div>
+                <div class="card-title">System Settings</div>
+                <div class="card-description">
+                    Configure library policies, fine rates, checkout periods, notification settings, and system preferences.
+                </div>
+            </div>
+            
+            <a href="/user-fines.html" class="card">
+                <div class="card-icon">💳</div>
+                <div class="card-title">My Library Fines</div>
+                <div class="card-description">
+                    Personal fine portal for users. View your outstanding fines, payment history, and track overdue charges with detailed book information.
+                </div>
+            </a>
+            
+            <div class="card" onclick="showComingSoon('Checkout Management')">
+                <div class="card-icon">🔄</div>
+                <div class="card-title">Checkout Management</div>
+                <div class="card-description">
+                    Process book checkouts and returns, manage reservations, view checkout history, and handle overdue items.
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2024 Library Management System | Built with Spring Boot & Modern Web Technologies</p>
+            <p>Version 1.0 | <a href="/actuator/health" style="color: #fff; opacity: 0.7;">Health Check</a> | <a href="/test-fines.html" style="color: #fff; opacity: 0.7;">Test Fine API</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Check server status on load
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('/actuator/health');
+                if (response.ok) {
+                    document.getElementById('serverStatus').textContent = '✅';
+                    checkDatabaseStatus();
+                } else {
+                    document.getElementById('serverStatus').textContent = '❌';
+                }
+            } catch (error) {
+                document.getElementById('serverStatus').textContent = '❌';
+                console.error('Server status check failed:', error);
+            }
+        }
+
+        async function checkDatabaseStatus() {
+            try {
+                // Try to fetch a simple endpoint to check if DB is working
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: 'test', password: 'test' })
+                });
+                // Even if login fails, if we get a response, DB is probably working
+                document.getElementById('dbStatus').textContent = '✅';
+                
+                // Try to get basic stats (this will likely fail due to auth, but it's worth trying)
+                tryGetStats();
+            } catch (error) {
+                document.getElementById('dbStatus').textContent = '❌';
+                console.error('Database status check failed:', error);
+            }
+        }
+
+        async function tryGetStats() {
+            try {
+                // This will fail due to no auth, but we can try
+                const usersResponse = await fetch('/api/admin/users');
+                const finesResponse = await fetch('/api/admin/fines/all');
+                
+                // These will likely return 401, but let's see
+                console.log('Stats check - users response:', usersResponse.status);
+                console.log('Stats check - fines response:', finesResponse.status);
+                
+                // Show that endpoints exist even if unauthorized
+                if (usersResponse.status === 401 && finesResponse.status === 401) {
+                    document.getElementById('userCount').textContent = '🔒';
+                    document.getElementById('fineCount').textContent = '🔒';
+                }
+            } catch (error) {
+                console.error('Stats check failed:', error);
+                document.getElementById('userCount').textContent = '❌';
+                document.getElementById('fineCount').textContent = '❌';
+            }
+        }
+
+        function showComingSoon(featureName) {
+            alert(`${featureName} - Coming Soon!\n\nThis feature is planned for a future release. Currently available:\n\n✅ User Management\n✅ Fine Management\n\nStay tuned for more features!`);
+        }
+
+        // Initialize status checks
+        document.addEventListener('DOMContentLoaded', function() {
+            checkServerStatus();
+            
+            // Refresh status every 30 seconds
+            setInterval(checkServerStatus, 30000);
+        });
+
+        // Add some dynamic effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Fine Functionality</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        button { padding: 10px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        input { padding: 8px; margin: 5px; }
+        #results { background: #f8f9fa; padding: 15px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Fine System Test Page</h1>
+
+    <div class="section">
+        <h3>Authentication Test</h3>
+        <input type="email" id="email" placeholder="Email" value="guha91776@gmail.com">
+        <input type="password" id="password" placeholder="Password" value="">
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="testLogout()">Logout</button>
+    </div>
+
+    <div class="section">
+        <h3>User Fine Endpoints Test</h3>
+        <button onclick="testMyFines()">Test My Unpaid Fines</button>
+        <button onclick="testAllFines()">Test All My Fines</button>
+        <button onclick="testTotalDue()">Test Total Due</button>
+        <button onclick="testHasFines()">Test Has Fines</button>
+    </div>
+
+    <div class="section">
+        <h3>Admin Fine Endpoints Test</h3>
+        <button onclick="testAdminUsers()">Test Get Users</button>
+        <button onclick="testAdminFines()">Test All Fines (Admin)</button>
+        <button onclick="testCalculateFines()">Calculate Fines</button>
+    </div>
+
+    <div id="results">Ready to test...</div>
+
+    <script>
+        let authToken = null;
+
+        function log(message) {
+            document.getElementById('results').innerHTML = '<pre>' + JSON.stringify(message, null, 2) + '</pre>';
+            console.log(message);
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    authToken = data.token;
+                    log({ success: true, message: 'Login successful', token: authToken.substring(0, 20) + '...' });
+                } else {
+                    const error = await response.text();
+                    log({ success: false, message: 'Login failed', error, status: response.status });
+                }
+            } catch (error) {
+                log({ success: false, message: 'Network error', error: error.message });
+            }
+        }
+
+        function testLogout() {
+            authToken = null;
+            log({ message: 'Logged out' });
+        }
+
+        async function testMyFines() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/fines/my-fines', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const fines = await response.json();
+                    log({ endpoint: 'my-fines', success: true, count: fines.length, data: fines });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'my-fines', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'my-fines', success: false, error: error.message });
+            }
+        }
+
+        async function testAllFines() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/fines/all-fines', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const fines = await response.json();
+                    log({ endpoint: 'all-fines', success: true, count: fines.length, data: fines });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'all-fines', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'all-fines', success: false, error: error.message });
+            }
+        }
+
+        async function testTotalDue() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/fines/total-due', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const total = await response.json();
+                    log({ endpoint: 'total-due', success: true, total });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'total-due', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'total-due', success: false, error: error.message });
+            }
+        }
+
+        async function testHasFines() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/fines/has-fines', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const hasFines = await response.json();
+                    log({ endpoint: 'has-fines', success: true, hasFines });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'has-fines', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'has-fines', success: false, error: error.message });
+            }
+        }
+
+        async function testAdminUsers() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const users = await response.json();
+                    log({ endpoint: 'admin/users', success: true, count: users.length, data: users });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'admin/users', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'admin/users', success: false, error: error.message });
+            }
+        }
+
+        async function testAdminFines() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/fines/all', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const fines = await response.json();
+                    log({ endpoint: 'admin/fines/all', success: true, count: fines.length, data: fines });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'admin/fines/all', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'admin/fines/all', success: false, error: error.message });
+            }
+        }
+
+        async function testCalculateFines() {
+            if (!authToken) {
+                log({ error: 'Please login first' });
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/fines/calculate', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    log({ endpoint: 'admin/fines/calculate', success: true, message: 'Fines calculated' });
+                } else {
+                    const error = await response.text();
+                    log({ endpoint: 'admin/fines/calculate', success: false, status: response.status, error });
+                }
+            } catch (error) {
+                log({ endpoint: 'admin/fines/calculate', success: false, error: error.message });
+            }
+        }
+    </script>
+</body>
+</html>

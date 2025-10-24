@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - User Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .login-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .users-section {
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .btn {
+            padding: 8px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin - User Management</h1>
+        
+        <div class="login-section">
+            <h3>Authentication</h3>
+            <div id="loginForm">
+                <input type="email" id="email" placeholder="Email" value="admin@example.com">
+                <input type="password" id="password" placeholder="Password" value="password">
+                <button class="btn btn-primary" onclick="login()">Login</button>
+            </div>
+            <div id="tokenInfo" class="hidden">
+                <p>Logged in as: <span id="userInfo"></span></p>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="users-section">
+            <h3>User Management</h3>
+            <button class="btn btn-success" onclick="loadUsers()">Refresh Users</button>
+            <button class="btn btn-primary" onclick="calculateFines()">Calculate Overdue Fines</button>
+            
+            <div id="usersContainer">
+                <table id="usersTable" class="hidden">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    authToken = data.token;
+                    document.getElementById('loginForm').classList.add('hidden');
+                    document.getElementById('tokenInfo').classList.remove('hidden');
+                    document.getElementById('userInfo').textContent = email;
+                    showAlert('Login successful!');
+                } else {
+                    const errorData = await response.json();
+                    showAlert('Login failed: ' + (errorData.message || 'Unknown error'), 'danger');
+                }
+            } catch (error) {
+                showAlert('Login error: ' + error.message, 'danger');
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('tokenInfo').classList.add('hidden');
+            document.getElementById('usersTable').classList.add('hidden');
+            showAlert('Logged out successfully!');
+        }
+
+        async function loadUsers() {
+            if (!authToken) {
+                showAlert('Please login first!', 'danger');
+                return;
+            }
+
+            showAlert('🔍 Fetching real users from database...', 'info');
+            console.log('🚀 Making request to /api/admin/users');
+            console.log('📝 Token:', authToken.substring(0, 20) + '...');
+
+            try {
+                const response = await fetch('/api/admin/users', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                console.log('📊 Response status:', response.status);
+                console.log('📋 Response headers:', [...response.headers.entries()]);
+
+                if (response.ok) {
+                    const users = await response.json();
+                    console.log('✅ Received users data:', users);
+                    
+                    if (Array.isArray(users)) {
+                        displayUsers(users);
+                        showAlert(`✅ Successfully loaded ${users.length} REAL users from database (NOT mock data!)`, 'success');
+                        
+                        if (users.length === 0) {
+                            showAlert('⚠️ No users found in database. You might need to register some users first.', 'info');
+                        }
+                    } else {
+                        console.error('❌ Expected array but got:', typeof users);
+                        showAlert('❌ Invalid data format received from server', 'danger');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ Error response:', errorText);
+                    showAlert(`❌ Failed to load users. Status: ${response.status}. Error: ${errorText}`, 'danger');
+                }
+            } catch (error) {
+                console.error('🔥 Network error:', error);
+                showAlert('🔥 Network error: ' + error.message, 'danger');
+            }
+        }
+
+        function displayUsers(users) {
+            console.log('🗺 Displaying users in table:', users);
+            const tableBody = document.getElementById('usersTableBody');
+            const table = document.getElementById('usersTable');
+            
+            tableBody.innerHTML = '';
+            
+            if (!Array.isArray(users) || users.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; color:#666;">📭 No users found in the system</td></tr>';
+                table.classList.remove('hidden');
+                return;
+            }
+            
+            users.forEach((user, index) => {
+                console.log(`👤 Processing user ${index + 1}:`, user);
+                const row = document.createElement('tr');
+                
+                // Handle missing or undefined values
+                const userId = user.id || 'N/A';
+                const userName = user.name || 'No Name';
+                const userEmail = user.email || 'No Email';
+                const userRole = user.role || user.roleEntity?.name || 'No Role';
+                const createdAt = user.createdAt ? new Date(user.createdAt).toLocaleString() : 'Unknown';
+                
+                row.innerHTML = `
+                    <td>${userId}</td>
+                    <td><strong>${userName}</strong></td>
+                    <td><em>${userEmail}</em></td>
+                    <td><span style="padding: 4px 8px; background: #e3f2fd; border-radius: 4px; font-size: 0.9em;">${userRole}</span></td>
+                    <td>${createdAt}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewUserFines(${userId})">View Fines</button>
+                        <button class="btn btn-danger" onclick="deleteUser(${userId}, '${userName}')">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            table.classList.remove('hidden');
+            console.log('✅ User table updated successfully');
+        }
+
+        async function deleteUser(userId, userName) {
+            if (!authToken) {
+                showAlert('Please login first!', 'danger');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete user "${userName}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    }
+                });
+
+                if (response.ok) {
+                    showAlert(`User "${userName}" deleted successfully!`);
+                    loadUsers(); // Reload the users list
+                } else {
+                    const errorData = await response.json();
+                    showAlert('Failed to delete user: ' + (errorData.message || 'Unknown error'), 'danger');
+                }
+            } catch (error) {
+                showAlert('Error deleting user: ' + error.message, 'danger');
+            }
+        }
+
+        async function viewUserFines(userId) {
+            if (!authToken) {
+                showAlert('Please login first!', 'danger');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/fines/user/${userId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.ok) {
+                    const fines = await response.json();
+                    if (fines.length > 0) {
+                        let finesText = `User ID ${userId} has ${fines.length} fines:\n\n`;
+                        fines.forEach(fine => {
+                            finesText += `Fine ID: ${fine.id}, Amount: $${fine.amount}, Days Overdue: ${fine.daysOverdue}, Paid: ${fine.isPaid}\n`;
+                        });
+                        alert(finesText);
+                    } else {
+                        showAlert(`User ID ${userId} has no fines.`);
+                    }
+                } else {
+                    const errorData = await response.json();
+                    showAlert('Failed to load user fines: ' + (errorData.message || 'Unknown error'), 'danger');
+                }
+            } catch (error) {
+                showAlert('Error loading user fines: ' + error.message, 'danger');
+            }
+        }
+
+        async function calculateFines() {
+            if (!authToken) {
+                showAlert('Please login first!', 'danger');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/fines/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.ok) {
+                    showAlert('Overdue fines calculated successfully!');
+                } else {
+                    const errorData = await response.json();
+                    showAlert('Failed to calculate fines: ' + (errorData.message || 'Unknown error'), 'danger');
+                }
+            } catch (error) {
+                showAlert('Error calculating fines: ' + error.message, 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

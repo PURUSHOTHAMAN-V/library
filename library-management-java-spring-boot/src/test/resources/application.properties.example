@@ -1,0 +1,62 @@
+spring.application.name=Library Management App
+
+# ----------------------------
+# Admin user configuration
+# ----------------------------
+admin.email=guha91776@gmail.com
+admin.password=jqyt tbaf ljlu gqdp
+
+# ----------------------------
+# PostgreSQL Database Configuration (main app)
+# ----------------------------
+sspring.datasource.url=jdbc:postgresql://localhost:5432/library_management
+spring.datasource.username=postgres
+spring.datasource.password=9894guha
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+
+# ----------------------------
+# H2 Database Configuration (for tests/development)
+# ----------------------------
+spring.datasource.url=jdbc:h2:mem:test_db
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driverClassName=org.h2.Driver
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.h2.console.enabled=true
+
+# ----------------------------
+# JPA and Hibernate Configuration
+# ----------------------------
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+
+# ----------------------------
+# Health check
+# ----------------------------
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.show-details=always
+
+# ----------------------------
+# JWT Configuration
+# ----------------------------
+jwt.secret=testSecretKey
+jwt.tokenValidity=3600000
+
+# ----------------------------
+# Gmail SMTP Configuration
+# ----------------------------
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=guha91776@gmail.com
+spring.mail.password=jqyt tbaf ljlu gqdp
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.starttls.required=true
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=3000
+spring.mail.properties.mail.smtp.writetimeout=5000
+spring.mail.properties.mail.smtp.ssl.checkserveridentity=false
